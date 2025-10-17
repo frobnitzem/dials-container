@@ -1,0 +1,33 @@
+ARG PYTHON_VERSION=3.12
+ARG BASE_OS=bookworm
+
+FROM docker.io/library/python:$PYTHON_VERSION-slim-$BASE_OS as build
+#FROM docker.io/library/ubuntu:jammy
+ARG BASE_OS
+
+ENV DEBIAN_FRONTEND=noninteractive
+#build-essential \
+RUN apt update && apt install -y git xz-utils default-libmysqlclient-dev pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY dials-v3-25-0-linux-x86_64.tar.xz /tmp
+RUN tar xJf /tmp/dials-v3-25-0-linux-x86_64.tar.xz
+RUN cd dials-installer && python bin/install.py
+COPY with_dials.sh /
+RUN chmod +x /with_dials.sh
+
+RUN PATH=/usr/local/dials-v3-25-0/conda_base/bin:$PATH pip install mysqlclient
+
+#RUN MYSQLCLIENT_CFLAGS="-I/usr/include/mariadb -I/usr/include/mariadb/mysql" \
+#    MYSQLCLIENT_LDFLAGS="-L/usr/lib/x86_64-linux-gnu/ -lmariadb" \
+#    PATH=/usr/local/dials-v3-25-0/conda_base/bin:$PATH pip install mysqlclient
+
+# TODO: install sshd so that localhost can connect and X11-forward.
+#RUN apt update && apt install -y sshd \
+#    && rm -rf /var/lib/apt/lists/*
+
+#MYSQLCLIENT_CFLAGS and MYSQLCLIENT_LDFLAGS
+# source /usr/local/dials-v3-25-0/dials_env.sh && ls /usr/local/dials-v3-25-0/build/bin
+#WORKDIR /app
+#CMD ["certified", "serve", "authorizer:main.app", "https://0.0.0.0:3443"]
+ENTRYPOINT [ "/with_dials.sh" ]
