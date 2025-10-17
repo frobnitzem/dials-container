@@ -7,7 +7,7 @@ ARG BASE_OS
 
 ENV DEBIAN_FRONTEND=noninteractive
 #build-essential \
-RUN apt update && apt install -y git xz-utils default-libmysqlclient-dev pkg-config \
+RUN apt update && apt install -y git xz-utils default-libmysqlclient-dev pkg-config mpich libmpich-dev \
     && rm -rf /var/lib/apt/lists/*
 
 COPY dials-v3-25-0-linux-x86_64.tar.xz /tmp
@@ -16,7 +16,7 @@ RUN cd dials-installer && python bin/install.py
 COPY with_dials.sh /
 RUN chmod +x /with_dials.sh
 
-RUN PATH=/usr/local/dials-v3-25-0/conda_base/bin:$PATH pip install mysqlclient
+RUN PATH=/usr/local/dials-v3-25-0/conda_base/bin:$PATH pip install mysqlclient mpi4py
 
 #RUN MYSQLCLIENT_CFLAGS="-I/usr/include/mariadb -I/usr/include/mariadb/mysql" \
 #    MYSQLCLIENT_LDFLAGS="-L/usr/lib/x86_64-linux-gnu/ -lmariadb" \
