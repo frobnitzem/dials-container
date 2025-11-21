@@ -1,0 +1,19 @@
+FROM dials
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt update && apt install -y cmake \
+    && rm -rf /var/lib/apt/lists/*
+
+# add conda env setup
+COPY with_conda.sh /
+
+# clone
+RUN cd /usr/src && git clone --recurse-submodules https://github.com/pixel-modelers/easyBragg.git
+
+# compile/link
+RUN cd /usr/src/easyBragg && /with_conda.sh 'cmake -DCCTBX_LIB= -B build_ext .' \
+    && /with_conda.sh 'make -C build_ext -j4 install' \
+    && rm -fr build_ext
+RUN cd /usr/src/easyBragg && pip install -e .
+
+ENTRYPOINT [ "/with_conda.sh" ]

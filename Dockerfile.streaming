@@ -1,0 +1,11 @@
+FROM dials
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# add conda env setup
+COPY with_conda.sh /
+
+COPY dials_streaming /usr/src/dials_streaming
+RUN cd /usr/src/dials_streaming && /with_conda.sh 'pip install -e .'
+
+ENTRYPOINT [ "/with_conda.sh" ]
